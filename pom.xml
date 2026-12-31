@@ -20,8 +20,6 @@
 		<extentreports.version>5.1.2</extentreports.version>
 		<slf4j.version>2.0.20</slf4j.version>
 		<log4j.version>2.26.1</log4j.version>
-		<!-- Which file in src/test/resources/testplan to run. Change it with -Dsuite=Smoke -->
-		<suite>Regression</suite>
 	</properties>
 
 	<dependencies>
@@ -84,16 +82,78 @@
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-compiler-plugin</artifactId>
 				<version>3.16.0</version>
+				<configuration>
+					<!-- Every compiler warning stops the build -->
+					<compilerArgs>
+						<arg>-Xlint:all</arg>
+					</compilerArgs>
+					<failOnWarning>true</failOnWarning>
+				</configuration>
+			</plugin>
+			<!-- Formatting. Fix it with: mvnw spotless:apply -->
+			<plugin>
+				<groupId>com.diffplug.spotless</groupId>
+				<artifactId>spotless-maven-plugin</artifactId>
+				<version>3.12.0</version>
+				<configuration>
+					<lineEndings>PRESERVE</lineEndings>
+					<java>
+						<palantirJavaFormat>
+							<version>2.103.0</version>
+						</palantirJavaFormat>
+						<importOrder/>
+						<removeUnusedImports/>
+					</java>
+				</configuration>
+				<executions>
+					<execution>
+						<phase>verify</phase>
+						<goals>
+							<goal>check</goal>
+						</goals>
+					</execution>
+				</executions>
+			</plugin>
+			<!-- Code rules, with the comment rule. See docs/CODE-GUIDE.md -->
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-checkstyle-plugin</artifactId>
+				<version>3.6.0</version>
+				<configuration>
+					<configLocation>config/checkstyle.xml</configLocation>
+					<includeTestSourceDirectory>true</includeTestSourceDirectory>
+				</configuration>
+				<dependencies>
+					<dependency>
+						<groupId>com.puppycrawl.tools</groupId>
+						<artifactId>checkstyle</artifactId>
+						<version>12.3.1</version>
+					</dependency>
+				</dependencies>
+				<executions>
+					<execution>
+						<phase>verify</phase>
+						<goals>
+							<goal>check</goal>
+						</goals>
+					</execution>
+				</executions>
 			</plugin>
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-surefire-plugin</artifactId>
-				<!-- Stay on 3.5.x: from 3.6.0 this plugin can no longer read TestNG suite files -->
+				<!-- Stay on 3.5.x: from 3.6.0 TestNG runs through another engine, without these parallel settings -->
 				<version>3.5.6</version>
 				<configuration>
-					<suiteXmlFiles>
-						<suiteXmlFile>src/test/resources/testplan/${suite}.xml</suiteXmlFile>
-					</suiteXmlFiles>
+					<!-- Four tests at a time, each in its own browser -->
+					<parallel>methods</parallel>
+					<threadCount>4</threadCount>
+					<properties>
+						<property>
+							<name>dataproviderthreadcount</name>
+							<value>4</value>
+						</property>
+					</properties>
 				</configuration>
 			</plugin>
 		</plugins>

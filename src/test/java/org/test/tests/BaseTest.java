@@ -1,36 +1,43 @@
 package org.test.tests;
 
-import org.test.pages.PG_Login;
-import org.test.pages.PG_Products;
-import org.test.util.TestNGListeners;
-import org.test.util.files.BrowserFactory;
-import org.test.util.files.ConfigDataProvider;
+import org.openqa.selenium.WebDriver;
+import org.test.browser.BrowserFactory;
+import org.test.config.Config;
+import org.test.pages.Shop;
+import org.test.report.KnownIssueListener;
+import org.test.report.ReportListener;
 import org.testng.annotations.AfterMethod;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Listeners;
 
-/**
- * Every test gets a new browser and closes it afterwards, so tests never affect each other.
- */
-@Listeners(TestNGListeners.class)
+/** Gives every test its own browser and closes it afterwards, so no test can see what another one did. */
+@Listeners({KnownIssueListener.class, ReportListener.class})
 public abstract class BaseTest {
 
-	@BeforeMethod(alwaysRun = true)
-	public void openBrowser() {
-		BrowserFactory.startBrowser();
-	}
+    protected static final Config CONFIG = Config.load();
 
-	@AfterMethod(alwaysRun = true)
-	public void closeBrowser() {
-		BrowserFactory.quitBrowser();
-	}
+    // Tests run at the same time in one object of the class. A plain field would mix up their browsers.
+    private final ThreadLocal<WebDriver> driver = new ThreadLocal<>();
 
-	protected PG_Login openLoginPage() {
-		return new PG_Login(BrowserFactory.getDriver()).open();
-	}
+    @BeforeMethod(alwaysRun = true)
+    public void openBrowser() {
+        driver.set(BrowserFactory.start(CONFIG));
+    }
 
-	/** Shortcut for tests that are about something other than the login. */
-	protected PG_Products loginWithConfigUser() {
-		return openLoginPage().login(ConfigDataProvider.getUsername(), ConfigDataProvider.getPassword());
-	}
+    @AfterMethod(alwaysRun = true)
+    public void closeBrowser() {
+        if (driver.get() != null) {
+            driver.get().quit();
+            driver.remove();
+        }
+    }
+
+    /** The browser of the test on this thread. Tests use shop(), the report uses this for its screenshots. */
+    public WebDriver driver() {
+        return driver.get();
+    }
+
+    protected Shop shop() {
+        return new Shop(driver(), CONFIG);
+    }
 }
