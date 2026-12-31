@@ -1,35 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
 <project xmlns="http://maven.apache.org/POM/4.0.0"
 	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
 	<modelVersion>4.0.0</modelVersion>
-	<groupId>org</groupId>
+
+	<groupId>org.test</groupId>
 	<artifactId>selenium-automation</artifactId>
-	<version>0.0.1-SNAPSHOT</version>
+	<version>1.0.0</version>
+	<name>selenium-automation</name>
+	<description>Selenium and TestNG practice framework for Sauce Demo</description>
+
+	<properties>
+		<maven.compiler.release>17</maven.compiler.release>
+		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+		<selenium.version>4.55.0</selenium.version>
+		<testng.version>7.13.0</testng.version>
+		<assertj.version>3.27.7</assertj.version>
+		<poi.version>6.0.1</poi.version>
+		<extentreports.version>5.1.2</extentreports.version>
+		<slf4j.version>2.0.20</slf4j.version>
+		<log4j.version>2.26.1</log4j.version>
+		<!-- Which file in src/test/resources/testplan to run. Change it with -Dsuite=Smoke -->
+		<suite>Regression</suite>
+	</properties>
 
 	<dependencies>
-		<!-- Other dependencies may be listed here -->
-
-		<!-- Selenium WebDriver for Java -->
+		<!-- Drives the browser. Selenium Manager (inside this library) finds the right driver. -->
 		<dependency>
 			<groupId>org.seleniumhq.selenium</groupId>
 			<artifactId>selenium-java</artifactId>
-			<version>4.11.0</version> <!-- Use the desired version -->
+			<version>${selenium.version}</version>
 		</dependency>
-
+		<!-- Reads the Excel test data -->
+		<dependency>
+			<groupId>org.apache.poi</groupId>
+			<artifactId>poi-ooxml</artifactId>
+			<version>${poi.version}</version>
+		</dependency>
+		<!-- Runs the tests -->
 		<dependency>
 			<groupId>org.testng</groupId>
 			<artifactId>testng</artifactId>
-			<version>7.4.0</version> <!-- Use the latest version -->
+			<version>${testng.version}</version>
 			<scope>test</scope>
 		</dependency>
-		
+		<!-- Readable assertions: assertThat(actual).isEqualTo(expected) -->
 		<dependency>
-    <groupId>io.github.bonigarcia</groupId>
-    <artifactId>webdrivermanager</artifactId>
-    <version>5.1.1</version> <!-- Use the latest version -->
-</dependency>
-
+			<groupId>org.assertj</groupId>
+			<artifactId>assertj-core</artifactId>
+			<version>${assertj.version}</version>
+			<scope>test</scope>
+		</dependency>
+		<!-- Writes the HTML report -->
+		<dependency>
+			<groupId>com.aventstack</groupId>
+			<artifactId>extentreports</artifactId>
+			<version>${extentreports.version}</version>
+			<scope>test</scope>
+		</dependency>
+		<!-- TestNG and the Excel library log through SLF4J and Log4j. These two print their warnings on the console. -->
+		<dependency>
+			<groupId>org.slf4j</groupId>
+			<artifactId>slf4j-simple</artifactId>
+			<version>${slf4j.version}</version>
+			<scope>runtime</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.apache.logging.log4j</groupId>
+			<artifactId>log4j-to-slf4j</artifactId>
+			<version>${log4j.version}</version>
+			<scope>runtime</scope>
+		</dependency>
 	</dependencies>
 
-
+	<build>
+		<plugins>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-resources-plugin</artifactId>
+				<version>3.5.0</version>
+			</plugin>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-compiler-plugin</artifactId>
+				<version>3.16.0</version>
+			</plugin>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-surefire-plugin</artifactId>
+				<!-- Stay on 3.5.x: from 3.6.0 this plugin can no longer read TestNG suite files -->
+				<version>3.5.6</version>
+				<configuration>
+					<suiteXmlFiles>
+						<suiteXmlFile>src/test/resources/testplan/${suite}.xml</suiteXmlFile>
+					</suiteXmlFiles>
+				</configuration>
+			</plugin>
+		</plugins>
+	</build>
 </project>

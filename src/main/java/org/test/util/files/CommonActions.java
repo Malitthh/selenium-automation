@@ -1,60 +1,51 @@
 package org.test.util.files;
 
 import java.util.List;
-import java.util.Random;
 
 import org.openqa.selenium.By;
-import org.openqa.selenium.Keys;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
-import org.openqa.selenium.interactions.Actions;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.Select;
+import org.openqa.selenium.support.ui.WebDriverWait;
 
-public class CommonActions {
+/**
+ * The actions that every page needs. Each one waits for the element first, so no test needs a sleep.
+ */
+public abstract class CommonActions {
 
-    public WebDriver driver;
+	protected final WebDriver driver;
+	private final WebDriverWait wait;
 
-    public CommonActions(WebDriver driver) {
-        this.driver = driver;
-    }
+	protected CommonActions(WebDriver driver) {
+		this.driver = driver;
+		this.wait = new WebDriverWait(driver, ConfigDataProvider.getTimeout());
+	}
 
-    public String getPageTitle() {
-        return driver.getTitle();
-    }
+	protected WebElement waitUntilVisible(By locator) {
+		return wait.until(ExpectedConditions.visibilityOfElementLocated(locator));
+	}
 
-    public void enterText(String text, By textobj) {
-        driver.findElement(textobj).sendKeys(text);
-    }
+	protected void click(By locator) {
+		wait.until(ExpectedConditions.elementToBeClickable(locator)).click();
+	}
 
-    public void tab() {
-        Actions actions = new Actions(driver);
-        actions.sendKeys(Keys.TAB).build().perform();
-    }
+	protected void enterText(By locator, String text) {
+		WebElement field = waitUntilVisible(locator);
+		field.clear();
+		field.sendKeys(text);
+	}
 
-    public String generateRandomNumber() {
-        String numbers = "123456789";
-        StringBuilder sb = new StringBuilder();
-        Random random = new Random();
-        int length = 13;
-        for (int i = 0; i < length; i++) {
-            int index = random.nextInt(numbers.length());
-            char randomchar = numbers.charAt(index);
-            sb.append(randomchar);
-        }
-        String randomString = sb.toString();
-        System.out.println("Random: " + randomString);
-        return randomString;
-    }
-    
-    /*public void warningMessage() {
-    	
-    	List<WebElement> wtxt = driver.findElements(WarningTxt);
-    	if (wtxt.size()!=0) {
-    		
-    		driver.findElement(ButtonName).click();
-    		Thread.sleep(7000);
-    		System.out.println("Button Clicked");
-    	}else {
-    		System.out.println("Message didn't appear");
-    	}
-    }*/
+	protected void selectByText(By locator, String text) {
+		new Select(waitUntilVisible(locator)).selectByVisibleText(text);
+	}
+
+	protected String getText(By locator) {
+		return waitUntilVisible(locator).getText();
+	}
+
+	/** Returns the texts straight away. The list is empty when nothing matches. */
+	protected List<String> getTexts(By locator) {
+		return driver.findElements(locator).stream().map(WebElement::getText).toList();
+	}
 }

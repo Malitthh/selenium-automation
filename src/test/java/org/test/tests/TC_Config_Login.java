@@ -1,22 +1,20 @@
 package org.test.tests;
 
-import org.test.util.files.BaseTest;
+import static org.assertj.core.api.Assertions.assertThat;
 
-@Listners (TestNGListners.class)
-public class TC_Config_Login extends BaseTest{
-	@Test(description = "Login TC")
-	//using config
-	public void Test()throws InterruptedException {
-		
-		String filepath2 = System.getProperty("user.dir");
-		String ss = filepath2+ "\\excels_Testdata\\Testdata.xlsx";
-		ExcelReader exceldata2 = new ExcelReader(ss,"SheetName");
-		
-		String u = exceldata2.getCellData(1,1); // Row & Column
-		String pw = exceldata2.getCellData(1,2);
-		login.login(u,pw);
-		
-		
+import org.test.pages.PG_Products;
+import org.test.util.files.ConfigDataProvider;
+import org.testng.annotations.Test;
+
+/** Login with the user from config.properties. */
+public class TC_Config_Login extends BaseTest {
+
+	@Test(description = "The user from the config file can log in")
+	public void configUserCanLogIn() {
+		PG_Products products = openLoginPage()
+				.login(ConfigDataProvider.getUsername(), ConfigDataProvider.getPassword());
+
+		assertThat(products.getTitle()).isEqualTo("Products");
+		assertThat(products.getProductNames()).hasSize(6);
 	}
-
 }

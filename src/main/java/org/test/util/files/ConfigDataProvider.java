@@ -1,35 +1,68 @@
 package org.test.util.files;
 
-import java.io.FileInputStream;
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.UncheckedIOException;
+import java.time.Duration;
 import java.util.Properties;
 
-public class ConfigDataProvider {
+/**
+ * Reads config/config.properties. A -D option on the command line wins over the file.
+ */
+public final class ConfigDataProvider {
 
-    private Properties pro;
+	private static final String CONFIG_FILE = "/config/config.properties";
+	private static final Properties PROPERTIES = load();
 
-    public ConfigDataProvider(String configFilePath) {
-        loadConfig(configFilePath);
-    }
+	private ConfigDataProvider() {
+	}
 
-    private void loadConfig(String configFilePath) {
-        pro = new Properties();
-        try (FileInputStream fis = new FileInputStream(configFilePath)) {
-            pro.load(fis);
-        } catch (IOException e) {
-            System.out.println("Not able to load config file: " + e.getMessage());
-        }
-    }
+	public static String getBrowser() {
+		return get("browser");
+	}
 
-    public String getDataFromConfig(String keyToSearch) {
-        return pro.getProperty(keyToSearch);
-    }
+	public static boolean isHeadless() {
+		return switch (get("headless").toLowerCase()) {
+			case "true" -> true;
+			case "false" -> false;
+			default -> throw new IllegalArgumentException("headless must be true or false, but was: " + get("headless"));
+		};
+	}
 
-    public String getBrowser() {
-        return getDataFromConfig("Browser");
-    }
+	public static String getUrl() {
+		return get("url");
+	}
 
-    public String getQAURL() {
-        return getDataFromConfig("QAURL");
-    }
+	public static Duration getTimeout() {
+		return Duration.ofSeconds(Long.parseLong(get("timeout.seconds")));
+	}
+
+	public static String getUsername() {
+		return get("username");
+	}
+
+	public static String getPassword() {
+		return get("password");
+	}
+
+	private static String get(String key) {
+		String value = System.getProperty(key, PROPERTIES.getProperty(key));
+		if (value == null || value.isBlank()) {
+			throw new IllegalStateException("Missing setting '" + key + "' in " + CONFIG_FILE);
+		}
+		return value.trim();
+	}
+
+	private static Properties load() {
+		Properties properties = new Properties();
+		try (InputStream file = ConfigDataProvider.class.getResourceAsStream(CONFIG_FILE)) {
+			if (file == null) {
+				throw new IllegalStateException("Config file not found: " + CONFIG_FILE);
+			}
+			properties.load(file);
+		} catch (IOException e) {
+			throw new UncheckedIOException("Could not read " + CONFIG_FILE, e);
+		}
+		return properties;
+	}
 }
