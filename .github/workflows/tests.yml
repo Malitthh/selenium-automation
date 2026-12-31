@@ -22,8 +22,8 @@ jobs:
           java-version: 21
           cache: maven
 
-      - name: Run the tests
-        run: ./mvnw --batch-mode test
+      - name: Check the code rules and run the tests
+        run: ./mvnw --batch-mode verify
 
       - name: Keep the report
         if: always()
