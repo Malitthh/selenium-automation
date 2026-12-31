@@ -7,6 +7,7 @@ import org.test.pages.Shop;
 import org.test.report.KnownIssueListener;
 import org.test.report.ReportListener;
 import org.testng.annotations.AfterMethod;
+import org.testng.annotations.BeforeClass;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Listeners;
 
@@ -14,14 +15,19 @@ import org.testng.annotations.Listeners;
 @Listeners({KnownIssueListener.class, ReportListener.class})
 public abstract class BaseTest {
 
-    protected static final Config CONFIG = Config.load();
+    private Config config;
 
     // Tests run at the same time in one object of the class. A plain field would mix up their browsers.
     private final ThreadLocal<WebDriver> driver = new ThreadLocal<>();
 
+    @BeforeClass(alwaysRun = true)
+    public void readSettings() {
+        config = Config.load();
+    }
+
     @BeforeMethod(alwaysRun = true)
     public void openBrowser() {
-        driver.set(BrowserFactory.start(CONFIG));
+        driver.set(BrowserFactory.start(config));
     }
 
     @AfterMethod(alwaysRun = true)
@@ -37,7 +43,11 @@ public abstract class BaseTest {
         return driver.get();
     }
 
+    protected Config config() {
+        return config;
+    }
+
     protected Shop shop() {
-        return new Shop(driver(), CONFIG);
+        return new Shop(driver(), config);
     }
 }

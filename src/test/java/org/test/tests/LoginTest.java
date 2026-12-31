@@ -20,7 +20,7 @@ public class LoginTest extends BaseTest {
             groups = {Risk.LOGIN, "smoke"},
             description = "A customer with a valid login gets into the shop")
     public void customerLogsIn() {
-        var products = shop().openLogin().login(CONFIG.username(), CONFIG.password());
+        var products = shop().openLogin().login(config().username(), config().password());
 
         assertThat(products.products()).isNotEmpty();
     }

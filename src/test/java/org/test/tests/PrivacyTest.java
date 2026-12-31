@@ -47,7 +47,7 @@ public class PrivacyTest extends BaseTest {
     public void nextCustomerDoesNotSeeTheCart() {
         shop().enter().add(Products.BACKPACK.name()).header().logout();
 
-        var nextCustomer = shop().openLogin().login("visual_user", CONFIG.password());
+        var nextCustomer = shop().openLogin().login("visual_user", config().password());
 
         assertThat(nextCustomer.header().cartCount()).isZero();
     }

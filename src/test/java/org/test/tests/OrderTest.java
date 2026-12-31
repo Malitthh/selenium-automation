@@ -26,7 +26,7 @@ public class OrderTest extends BaseTest {
             groups = {Risk.ORDER, "smoke"},
             description = "A customer goes from the login to a placed order, and the cart is empty afterwards")
     public void customerPlacesAnOrder() {
-        var products = shop().openLogin().login(CONFIG.username(), CONFIG.password());
+        var products = shop().openLogin().login(config().username(), config().password());
         var details =
                 products.add(BACKPACK.name(), ONESIE.name()).header().openCart().checkOut();
 

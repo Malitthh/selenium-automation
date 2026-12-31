@@ -37,7 +37,7 @@ Better, from `LoginTest`:
 
 ```java
 public void customerLogsIn() {
-    var products = shop().openLogin().login(CONFIG.username(), CONFIG.password());
+    var products = shop().openLogin().login(config().username(), config().password());
 
     assertThat(products.products()).isNotEmpty();
 }
