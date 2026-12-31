@@ -83,6 +83,8 @@
 				<artifactId>maven-compiler-plugin</artifactId>
 				<version>3.16.0</version>
 				<configuration>
+					<!-- No code is generated here. Java 21 and older would look for generators and warn -->
+					<proc>none</proc>
 					<!-- Every compiler warning stops the build -->
 					<compilerArgs>
 						<arg>-Xlint:all</arg>
